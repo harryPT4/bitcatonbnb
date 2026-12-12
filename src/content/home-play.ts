@@ -34,7 +34,7 @@ export const heroMarkup = `  <div class="hero">
           <span class="streak-chip" id="streakChip"></span>
           <span class="mood-chip" id="catMood" aria-live="polite">live mood · <b>steady purr</b></span>
           <button class="mouse-streak-chip" id="mouseHint" type="button">daily mouse hunt · ready</button>
-          <p class="companion-hint" id="companionHint">move nearby · pet the head · poke the belly · tap the Bitcoin</p>
+          <p class="companion-hint" id="companionHint">move nearby · pet the head · poke the belly · tap the Bitcoin · <a href="/studio/bitcat">meet 3D BitCat ↗</a></p>
         </div>
       </div>
     </div>

@@ -105,8 +105,110 @@
   var stage = document.getElementById('catStage');
   var petEl = document.getElementById('petCount');
   var streakChip = document.getElementById('streakChip');
+  var closePetCount = 0, lastClosePet = 0, oiiaTimer = 0;
+  var raveActive = false, raveTimers = [], raveLayer = null;
+  var raveDuration = 84800;
+  function endCatRave(){
+    window.dispatchEvent(new Event('bitcat:rave-end'));
+    raveActive = false;
+    clearTimeout(oiiaTimer);
+    raveTimers.forEach(clearTimeout); raveTimers = [];
+    document.documentElement.classList.remove('bitcat-rave');
+    document.documentElement.style.removeProperty('--rave-hue');
+    document.documentElement.style.removeProperty('--rave-spin-time');
+    document.documentElement.removeAttribute('data-cat-rave-phase');
+    stage.classList.remove('oiia-spin');
+    if(raveLayer){
+      var returnFocus = raveLayer.contains(document.activeElement);
+      raveLayer.remove(); raveLayer = null;
+      if(returnFocus) cat.focus();
+    }
+    clearTimeout(speechTimer); catSpeech.classList.remove('show');
+  }
+  function startCatRave(){
+    endCatRave();
+    raveActive = true;
+    stage.classList.remove('react-head','react-belly','react-bitcoin','bonus-zoomies');
+    document.documentElement.classList.add('bitcat-rave');
+    document.documentElement.style.setProperty('--rave-hue','275');
+    document.documentElement.style.setProperty('--rave-spin-time','1.6s');
+    stage.classList.add('oiia-spin');
+    raveLayer = document.createElement('div');
+    raveLayer.className = 'cat-rave-layer';
+    raveLayer.setAttribute('data-phase','summon');
+    document.documentElement.setAttribute('data-cat-rave-phase','summon');
+    raveLayer.style.setProperty('--rave-duration',raveDuration+'ms');
+    var wash = document.createElement('div');
+    wash.className = 'cat-rave-wash'; wash.setAttribute('aria-hidden','true');
+    raveLayer.appendChild(wash);
+    var ring = document.createElement('div'); ring.className = 'cat-rave-ring'; ring.setAttribute('aria-hidden','true');
+    ring.innerHTML = '<svg viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="200" cy="200" r="184"/><circle cx="200" cy="200" r="164" stroke-dasharray="5 10"/><circle cx="200" cy="200" r="112"/><path d="M200 24 352 288H48Z M200 376 48 112H352Z"/><text x="200" y="228" text-anchor="middle" fill="currentColor" stroke="none" font-size="84">₿</text></svg>';
+    raveLayer.appendChild(ring);
+    function catModel(){
+      var model = document.createElement('div'); model.className = 'cat-rave-model';
+      for(var z=0;z<13;z++){
+        var face = document.createElement('img'); face.src = cat.src; face.alt = ''; face.draggable = false;
+        face.style.setProperty('--cat-depth',(12-z*2)+'px'); model.appendChild(face);
+      }
+      return model;
+    }
+    var lead = document.createElement('div'); lead.className = 'cat-rave-lead'; lead.setAttribute('aria-hidden','true');
+    lead.appendChild(catModel()); raveLayer.appendChild(lead);
+    var controls = document.createElement('div'); controls.className = 'cat-rave-controls';
+    var label = document.createElement('span'); label.textContent = 'OIIA mode · cat takeover';
+    var stop = document.createElement('button'); stop.type = 'button'; stop.textContent = 'End party ×';
+    stop.addEventListener('click',function(){ endCatRave(); cat.focus(); });
+    controls.appendChild(label); controls.appendChild(stop); raveLayer.appendChild(controls);
+    var progress = document.createElement('div'); progress.className = 'cat-rave-progress'; progress.setAttribute('aria-hidden','true');
+    raveLayer.appendChild(progress);
+    document.body.appendChild(raveLayer);
+    window.dispatchEvent(new Event('bitcat:rave-start'));
+    // The upright mascot turns around its vertical axis, then its friends join in waves.
+    var positions = [[12,25],[83,24],[24,64],[75,67],[47,18],[49,79],[8,81],[88,83],[28,18],[69,18],[16,48],[86,48]];
+    function multiply(from,to){
+      if(!raveActive || reduced) return;
+      for(var i=from;i<to;i++){
+        var dancer = document.createElement('div'); dancer.className = 'cat-rave-dancer';
+        if(i >= 4) dancer.classList.add('cat-rave-extra');
+        dancer.setAttribute('aria-hidden','true');
+        dancer.style.left = positions[i][0]+'%'; dancer.style.top = positions[i][1]+'%';
+        dancer.style.setProperty('--dance-angle',(i*30)+'deg');
+        dancer.style.setProperty('--dance-delay',(-i*.17)+'s');
+        dancer.style.setProperty('--dance-direction',i%2 ? 'reverse' : 'normal');
+        dancer.appendChild(catModel()); raveLayer.appendChild(dancer);
+      }
+    }
+    function cue(delay,hue,from,to,phase,words){
+      raveTimers.push(setTimeout(function(){
+        if(!raveActive) return;
+        if(!reduced) document.documentElement.style.setProperty('--rave-hue',String(hue));
+        raveLayer.setAttribute('data-phase',phase);
+        document.documentElement.setAttribute('data-cat-rave-phase',phase);
+        label.textContent = phase === 'outro' ? 'Party complete · landing soon' : 'OIIA mode · '+(phase === 'finale' ? 'cat universe' : 'cat takeover');
+        document.documentElement.style.setProperty('--rave-spin-time',phase === 'finale' ? '.6s' : (phase === 'idle' || phase === 'bounce' ? '2.4s' : '.8s'));
+        multiply(from,to); sayCat(words,4000);
+        window.dispatchEvent(new Event('bitcat:rave-phase'));
+      },delay));
+    }
+    sayCat('You have summoned something. 🌀',4000);
+    cue(6400,35,0,0,'idle','Oh. It is just me.');
+    cue(12800,35,0,0,'bounce','OIIA… OIIA…');
+    cue(25600,320,0,0,'spin','The cat has other plans.');
+    cue(38400,275,0,0,'lift','Gravity is optional now.');
+    cue(51200,190,0,0,'neon','Welcome to the cat dimension.');
+    cue(64000,275,0,0,'glow','Maximum glow.');
+    cue(70400,320,0,4,'multiply','There are more of us now.');
+    cue(73600,145,4,8,'multiply','The whole page belongs to the cats.');
+    cue(76800,35,8,12,'finale','One last trip around the cat universe.');
+    cue(81600,35,12,12,'outro','Party complete. Still your strange little cat.');
+    oiiaTimer = setTimeout(endCatRave,raveDuration);
+  }
+  document.addEventListener('keydown',function(e){ if(e.key === 'Escape' && raveActive) endCatRave(); });
+  document.addEventListener('visibilitychange',function(){ if(document.hidden && raveActive) endCatRave(); });
+  window.addEventListener('pagehide',endCatRave);
   var globalPets = 0, db = null, petsDoc = null, pushTimer = null;
   var ABACUS = 'https://abacus.jasoncameron.dev', abacusOn = false, pendingHits = 0, sendingHit = false;
+  var localPreview = location.hostname === 'localhost' || location.hostname.indexOf('127.') === 0 || location.hostname === '::1' || location.hostname === '[::1]';
 
   function setCount(n){
     if(typeof n === 'number' && n > globalPets){
@@ -140,9 +242,14 @@
     showStreak();
   }
   showStreak();
+  if(localPreview){
+    var petHint = petEl.closest('.pet-hint');
+    if(petHint){ petHint.firstChild.textContent = 'local preview · '; petHint.lastChild.textContent = ' local pets'; }
+  }
 
   /* global count: claude db on the claude.ai artifact, Abacus on the open web */
   function initAbacus(){
+    if(localPreview) return;
     try{
       fetch(ABACUS + '/get/bitcat-site/pets').then(function(r){
         abacusOn = true;
@@ -245,6 +352,7 @@
     });
   })();
   function animateCat(kind){
+    if(raveActive) return;
     clearTimeout(reactionTimer);
     ['react-head','react-belly','react-bitcoin'].forEach(function(name){ stage.classList.remove(name); });
     void cat.offsetWidth;
@@ -259,6 +367,14 @@
       sayCat('Secret zoomies unlocked. Seven taps was the password.',4200);
       setTimeout(function(){ stage.classList.remove('bonus-zoomies'); },4200);
     }
+  }
+  function countClosePet(){
+    var now = Date.now();
+    closePetCount = now - lastClosePet < 5000 ? closePetCount + 1 : 1;
+    lastClosePet = now;
+    if(closePetCount < 8) return;
+    closePetCount = 0;
+    startCatRave();
   }
   function burstAt(clientX, clientY, words){
     if(reduced) return;
@@ -277,6 +393,7 @@
     }
   }
   function petCat(clientX,clientY){
+    if(raveActive) return;
     globalPets++;
     petEl.textContent = globalPets.toLocaleString();
     updateMilestones(null,null,globalPets);
@@ -288,14 +405,16 @@
     companionHit();
     if(companionHits % 7 !== 0) sayCat(pickCat(['Good human.','Purr protocol accepted.','Pet received. Sats still pending.','You may continue.']));
     burstAt(clientX,clientY,['♥','purr','✦']);
+    countClosePet();
   }
   cat.addEventListener('click',function(e){ petCat(e.clientX,e.clientY); });
   cat.addEventListener('keydown',function(e){
     if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); petCat(NaN,NaN); }
   });
-  document.querySelectorAll('.cat-hotspot').forEach(function(zone){
+    document.querySelectorAll('.cat-hotspot').forEach(function(zone){
     zone.addEventListener('click',function(e){
       e.stopPropagation();
+      if(raveActive) return;
       var action = zone.getAttribute('data-cat-action');
       var zr = zone.getBoundingClientRect();
       var zx = zr.left+zr.width/2, zy = zr.top+zr.height/2;
